@@ -1,35 +1,29 @@
 import { useState } from "react"
 import { Link, NavLink, useNavigate } from "react-router"
-import Swal from "sweetalert2"
+
 import { useAuth } from "../../context/AuthContext"
 import "./Login.css"
 import "../../layout/header/Header.css"
+import { useForm } from "react-hook-form"
+import { loginUser } from "../../services/users.services"
 
 export default function Login() {
-  const { login } = useAuth();
+
+  const { login } = useAuth()
+
+  // const { login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("")
+  const { handleSubmit, register } = useForm()
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    const ok = await login(email, password)
+  //   async function login(data) {
+  //   console.log(data)
+  // await loginUser(data)
 
-    if (!ok) {
-      Swal.fire({
-        title: "Error",
-        text: "Credenciales incorrectas, intente nuevamente",
-        icon: "error"
-      })
+  //     await loginContext(data)
 
-      return
-    } else {
-      console.log("Sesion iniciada correctamente ")
-    }
-    navigate("/")
-     
-
-  }
+  // }
 
 
   return (
@@ -50,11 +44,11 @@ export default function Login() {
 
           <h2>Login</h2>
 
-          <form onSubmit={handleSubmit}>
-            <input type="email" placeholder="Email@example.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)} />
-            <input type="password" placeholder="Password" 
+          <form onSubmit={handleSubmit(login)}>
+            <input type="email" placeholder="Email@example.com" {...register("email")}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)} />
+            <input type="password" placeholder="Password"   {...register("password")}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />

@@ -1,17 +1,17 @@
-import axios from "axios"
+import api from "../services/api.js"
 
-const URL_BASE = "https://6aab23a5ea0e22daa6dbcf5b.mockapi.io"
+//!const URL_BASE = "http://localhost:3000"  ya no se ocupa
 
-export async function getProducts(){
-    const response = await axios.get(`${URL_BASE}/products`)
-
- const productos = response.data
- return productos
+export async function getProducts() {
+    const response = await api.get(`/products`)
+    console.log(response.data)
+    const productos = response.data.productos
+    return productos
 }
 
-export async function getProductById(id){
-    const response = await axios.get(`${URL_BASE}/products/${id}`);
+export async function getProductById(id) {
+    const response = await api.get(`/products/${id}`);
 
-    const producto = response.data;
+    const producto = response.data.productos;
     return producto;
 }

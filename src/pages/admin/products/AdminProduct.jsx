@@ -31,7 +31,7 @@ export default function AdminProduct() {
     async function obtenerProductos() {
 
         // Realizar una llamada al servidor para obtener los productos
-        const response = await axios.get(`${URL_BASE}/products`)
+        const response = await api.get(`/products`)
         // Una vez obtenidos, actualizar el estado de los productos a través de su función para actualizar setProducts.
         const productosObtenidos = response.data
 
@@ -50,7 +50,7 @@ export default function AdminProduct() {
 
             if (editingProductId) {
                 //Significa que estamos editando un producto 
-                await axios.put(`${URL_BASE}/products/${editingProductId}`, product)
+                await api.put(`/products/${editingProductId}`, product)
 
                 Swal.fire({
                     title: "Producto acatualiado",
@@ -61,7 +61,7 @@ export default function AdminProduct() {
 
             } else {
                 product.createdAt = new Date().toISOString()
-                await axios.post(`${URL_BASE}/products`, product)
+                await api.post(` /products`, product)
 
                 Swal.fire({
                     title: "Producto Creado",
@@ -139,7 +139,7 @@ export default function AdminProduct() {
         //Cuando obtengamos el Id del producto a editar, vamos a rellenar el formulario con los daatos existentes del producto elegido para  su edicion. 
         //Usaremos el id para buscar el producto correspondiente y rellenar el formulario con sus datos con el metodo find.
 
-        const productoEditar = products.find(producto => producto.id === id)
+        const productoEditar = products.find(producto => producto._id === id)
 
         if (productoEditar) {
             setValue("image", productoEditar.image)
@@ -147,11 +147,11 @@ export default function AdminProduct() {
             setValue("description", productoEditar.description)
             setValue("category", productoEditar.category)
             setValue("price", productoEditar.price)
-            // setValue("id", productoEditar.id)
+            // setValue("id", productoEditar._id)
             setValue("stock", productoEditar.stock)
             trigger()
             // voy a guardar el id del producto que se esta editando en el estado 
-            setEditingProductId(productoEditar.id)
+            setEditingProductId(productoEditar._id)
         }
     }
 
@@ -316,10 +316,10 @@ export default function AdminProduct() {
 
                                 {
 
-                                    //se puede usar tambien si en el return   products.map((producto) =><ProductRow key={producto.id} prod={producto} />)
+                                    //se puede usar tambien si en el return   products.map((producto) =><ProductRow key={producto._id} prod={producto} />)
                                     products.map((producto) => {
 
-                                        return <ProductRow key={producto.id}
+                                        return <ProductRow key={producto._id}
                                             prod={producto}
                                             handleEdit={handleEdit}
                                             handleDelete={handleDelete} />

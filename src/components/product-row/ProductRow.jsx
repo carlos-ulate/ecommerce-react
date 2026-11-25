@@ -16,10 +16,10 @@ export default function ProductRow({prod, handleEdit, handleDelete}) {
             <td>${prod.price}</td>
             <td>{prod.stock}</td>
             <td className='button-container'>
-                <button className="button-form btn btn-success" onClick={() => handleEdit(prod.id)}>
+                <button className="button-form btn btn-success" onClick={() => handleEdit(prod._id)}>
                     <FontAwesomeIcon icon={faEdit} />
                 </button>
-                <button className="button-form btn btn-danger" onClick={() => handleDelete(prod.id)}> 
+                <button className="button-form btn btn-danger" onClick={() => handleDelete(prod._id)}> 
                     <FontAwesomeIcon icon={faTrashCan} />
                 </button>
             </td>

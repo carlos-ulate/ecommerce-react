@@ -3,11 +3,13 @@ import "./ProductDetail.css"
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { getProductById } from "../../services/product.services";
+import useOrder from "../../context/useOrder";
 
 export default function ProductDetail() {
 
     const [product, setProduct] = useState()
 
+    const { addItemToOrder} = useOrder()
     //const { id } = useParams () // { id: valor} manera que normalmente se utiliza 
     const params = useParams()
     const id = params.id;
@@ -40,7 +42,7 @@ export default function ProductDetail() {
                     src={product?.image}
                     alt={product?.name} />
                 <p>${product?.price}</p>
-                <button className="add-to-cart">Agregar al carrito</button>
+                <button className="add-to-cart" onClick={()=> addItemToOrder(product)}>Agregar al carrito</button>
             </div>
             <div>
                 <h2>{product?.name} </h2>

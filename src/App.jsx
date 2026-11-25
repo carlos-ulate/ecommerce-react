@@ -41,11 +41,14 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path='/products' element={<Products />} />
           <Route path='/product-detail/:id' element={<ProductDetail />} />
+
           <Route path='/admin' element={<ProtectedAdmin />}>
+
             <Route path='products' element={<AdminProduct />} />
             <Route path='users' element={<AdminUsers />} />
 
           </Route>
+          
           <Route path="*" element={<h1> NOT FOUND 404</h1>} />
         </Route>
       </Routes>

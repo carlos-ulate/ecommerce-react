@@ -1,0 +1,20 @@
+ADMINS
+"name": "Carlos",
+"email": "carlosulate0428@gmail.com",
+ "password": "Maya0428.",
+
+
+"name": "Martín",
+"email": "neomartin@gmail.com",
+ "password": "AlfaB3ta.",
+
+"name": "Johan",
+ "email": "jhegg@outlook.com",
+  "password": "Test1234.",
+    "role": "Estudiante",
+
+
+"name": "Ana"
+"email": "aram12@gmail.com",
+ "password": "Test1234.",
+ "role": "Invitado",
