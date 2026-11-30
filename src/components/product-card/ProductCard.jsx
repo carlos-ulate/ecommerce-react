@@ -16,7 +16,7 @@ export default function ProductCard({ product }) {
                     src={product.image}
                     alt={product.name}
                 />
-                <FontAwesomeIcon className="star-icon" icon={faStar} />
+               
 
                 <Link to={`/product-detail/${product._id}`}
                     className="view-more-btn"

@@ -1,6 +1,6 @@
 import "./Header.css"
 import PageLogo from "../../assets/images/nexus_nav_log.png"
-import UserLogo from "../../assets/images/Portrait_Placeholder.png"
+ 
 import { NavLink } from "react-router"
 import { faCartShopping } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
@@ -10,7 +10,7 @@ import useOrder from "../../context/useOrder"
 export default function Header() {
     const { isAdmin, isLoggedIn, logout, user } = useAuth()
 
-    const {order} = useOrder()
+    const {totalItems , toggleCart} = useOrder()
 
 
 
@@ -87,9 +87,9 @@ export default function Header() {
                     </div>
                     {/*div para cart (carrito)*/}
                     <div className="cart-shop">
-                        <button className="cart" >
+                        <button className="cart"  onClick={toggleCart}>
                             <FontAwesomeIcon icon={faCartShopping} />
-                            <span className="cart-count">{order.length}</span>
+                            <span className="cart-count">{totalItems}</span>
                         </button>
                     </div>
 

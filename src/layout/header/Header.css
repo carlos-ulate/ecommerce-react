@@ -35,17 +35,37 @@
 
 
  .cart {
+   position: relative;
    margin: 10px;
-   width: 30px;
-   text-decoration: none;
+   padding: 4px;
+   background: transparent;
+   color: var(--color);
+   cursor: pointer
+ }
+
+ .cart-count{
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width:20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 50%;
+  background-color: var(--accent-secondary);
+  color: #fff;
+  font-size:12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
  }
 
  .sesion-nav {
    list-style: none;
    padding-left: 15px;
 
-   .nav-link:hover{
-    color: var(--color-secondary)
+   .nav-link:hover {
+     color: var(--color-secondary)
    }
  }
 
