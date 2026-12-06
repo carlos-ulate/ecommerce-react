@@ -95,3 +95,16 @@
     }
 
 }
+.admin-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 0 8px;
+    flex-wrap: wrap;
+}
+
+.admin-pagination-info {
+    font-weight: 600;
+    color: var(--color);
+}

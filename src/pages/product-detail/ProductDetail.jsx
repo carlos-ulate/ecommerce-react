@@ -1,4 +1,4 @@
-import { useParams } from "react-router"
+﻿import { useParams } from "react-router"
 import "./ProductDetail.css"
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
@@ -11,7 +11,6 @@ export default function ProductDetail() {
     const [product, setProduct] = useState()
 
     const { addItemToOrder} = useOrder()
-    //const { id } = useParams () // { id: valor} manera que normalmente se utiliza 
     const params = useParams()
     const id = params.id;
 
@@ -34,6 +33,10 @@ export default function ProductDetail() {
         }
     }
 
+    const categoryName = typeof product?.category === "object"
+        ? (product?.category?.name ?? "")
+        : (product?.category ?? "")
+
     return (
         <section className="detalles">
             <div className="det-img">
@@ -42,24 +45,18 @@ export default function ProductDetail() {
 
                     src={product?.image}
                     alt={product?.name} />
-                <p>${product?.price}</p>
+                <p>${Number(product?.price ?? 0).toFixed(2)}</p>
                 <button className="add-to-cart" onClick={()=> addItemToOrder(product)}>Agregar al carrito</button>
             </div>
             <div>
                 <h2>{product?.name} </h2>
-                <h6>{product?.category ? product.category.charAt(0).toUpperCase() + product.category.slice(1) : ''}</h6>
-                <ul>{product?.description?.split('\n').filter(line => line.trim() !== '').map((line, index) => {
-                    {
-                        const isTitle = !line.includes(':');
+                <h6>{categoryName ? categoryName.charAt(0).toUpperCase() + categoryName.slice(1) : ""}</h6>
+                <ul>{(product?.description ?? "").split('\n').filter(line => line.trim() !== '').map((line, index) => {
+                    const isTitle = !line.includes(':');
 
-                        if (isTitle) {
-                            return <p className="desc-title"  key={index}><strong>{line}</strong></p>
-                        }
-
-
-
+                    if (isTitle) {
+                        return <p className="desc-title"  key={index}><strong>{line}</strong></p>
                     }
-
 
                     return (<li key={index}>{line}</li>);
                 }

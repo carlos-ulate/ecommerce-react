@@ -1,17 +1,22 @@
-import "./Products.css"
+﻿import "./Products.css"
 import ProductContainer from "../../components/product-container/ProductContainer";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { getCategories } from "../../services/category.services.js";
 
-
-
+const BRAND_OPTIONS = ["Asus", "Msi", "Razer", "Redragon", "XYZ", "Adata", "Samsung", "Logitech", "Darkflash"]
+const PANEL_OPTIONS = ["IPS", "OLED", "VA"]
+const KEYBOARD_OPTIONS = ["Mecanico", "Membrana"]
 
 export default function Products() {
 
-    const [categories, setCategories] = useState([]
-
-
-    )
+    const [categories, setCategories] = useState([])
+    const [selectedCategories, setSelectedCategories] = useState([])
+    const [selectedBrands, setSelectedBrands] = useState([])
+    const [selectedPanels, setSelectedPanels] = useState([])
+    const [selectedKeyboards, setSelectedKeyboards] = useState([])
+    const [searchParams] = useSearchParams()
+    const searchTerm = searchParams.get("search")?.trim() ?? ""
 
     useEffect(() => {
         (async () => {
@@ -26,7 +31,18 @@ export default function Products() {
         })()
     }, [])
 
+    function toggleValue(setter, value) {
+        setter((prev) => prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value])
+    }
 
+    function handleCategoryChange(category) {
+        const id = String(category._id ?? category.id ?? category.name)
+        setSelectedCategories((prev) =>
+            prev.some((item) => item.id === id)
+                ? prev.filter((item) => item.id !== id)
+                : [...prev, { id, name: category.name ?? category.title ?? "" }]
+        )
+    }
 
     return (
         <>
@@ -34,7 +50,7 @@ export default function Products() {
                 <h1>Productos</h1>
                 <p>
                     Equipamiento de alta gama para jugadores exigentes. Encuentra los mejores
-                    componentes y periféricos para forjar tu estación de batalla.
+                    componentes y perifericos para forjar tu estacion de batalla.
                 </p>
             </div>
             <div className="product-layout">
@@ -43,140 +59,97 @@ export default function Products() {
                 <aside className="filter-bar">
                     <div className="marcas">
                         <h5>Marcas</h5>
-                        <div className="check">
-                            <input type="checkbox" id="asus" name="asus" defaultValue="Asus" />
-                            <label htmlFor="asus">Asus</label>
-                        </div>
-                        <div className="check">
-                            <input type="checkbox" id="msi" name="msi" defaultValue="Msi" />
-                            <label htmlFor="msi">Msi</label>
-                        </div>
-                        <div className="check">
-                            <input type="checkbox" id="razer" name="razer" defaultValue="Razer" />
-                            <label htmlFor="razer">Razer</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="redragon"
-                                name="redragon"
-                                defaultValue="Redragon"
-                            />
-                            <label htmlFor="redragon">Redragon</label>
-                        </div>
-                        <div className="check">
-                            <input type="checkbox" id="xyz" name="xyz" defaultValue="XYZ" />
-                            <label htmlFor="xyz">XYZ</label>
-                        </div>
-                        <div className="check">
-                            <input type="checkbox" id="adata" name="adata" defaultValue="Adata" />
-                            <label htmlFor="adata">Adata</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="samsung"
-                                name="samsung"
-                                defaultValue="Samsung"
-                            />
-                            <label htmlFor="samsung">Samsung</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="logitech"
-                                name="logitech"
-                                defaultValue="Logitech"
-                            />
-                            <label htmlFor="logitech">Logitech</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="darkflash"
-                                name="darkflash"
-                                defaultValue="Darkflash"
-                            />
-                            <label htmlFor="darkflash">Darkflash</label>
-                        </div>
+                        {BRAND_OPTIONS.map((brand) => {
+                            const id = `brand-${brand.toLowerCase()}`
+                            return (
+                                <div className="check" key={brand}>
+                                    <input
+                                        type="checkbox"
+                                        id={id}
+                                        name={id}
+                                        value={brand}
+                                        checked={selectedBrands.includes(brand)}
+                                        onChange={() => toggleValue(setSelectedBrands, brand)}
+                                    />
+                                    <label htmlFor={id}>{brand}</label>
+                                </div>
+                            )
+                        })}
                     </div>
                     <br />
                     <div className="category">
+                        <h5>Categorias</h5>
                         {categories.map((c) => {
-
                             const inputId = `cat-${c._id ?? c.id ?? c.name}`;
-                            const value = c._id ?? c.id ?? c.name;
+                            const value = String(c._id ?? c.id ?? c.name);
                             return (
-
                                 <div className="check" key={c._id ?? c.id ?? c.name}>
-
                                     <input
                                         type="checkbox"
                                         id={inputId}
                                         name="category"
-                                        value={value} />
-
-
-
+                                        value={value}
+                                        checked={selectedCategories.some((item) => item.id === value)}
+                                        onChange={() => handleCategoryChange(c)}
+                                    />
                                     <label htmlFor={inputId}>{c.name ?? c.title}</label>
-
-
                                 </div>
-
                             )
-
-                        }
-
-                        )}
-
-
+                        })}
                         <br />
                         <div className="panel">
                             <h5>Tipo de Panel</h5>
-                            <div className="check">
-                                <input type="checkbox" id="ips" name="ips" defaultValue="IPS" />
-                                <label htmlFor="ips">IPS</label>
-                            </div>
-                            <div className="check">
-                                <input type="checkbox" id="oled" name="oled" defaultValue="OLED" />
-                                <label htmlFor="oled">OLED</label>
-                            </div>
-                            <div className="check">
-                                <input type="checkbox" id="va" name="va" defaultValue="VA" />
-                                <label htmlFor="va">VA</label>
-                            </div>
+                            {PANEL_OPTIONS.map((panel) => {
+                                const id = `panel-${panel.toLowerCase()}`
+                                return (
+                                    <div className="check" key={panel}>
+                                        <input
+                                            type="checkbox"
+                                            id={id}
+                                            name={id}
+                                            value={panel}
+                                            checked={selectedPanels.includes(panel)}
+                                            onChange={() => toggleValue(setSelectedPanels, panel)}
+                                        />
+                                        <label htmlFor={id}>{panel}</label>
+                                    </div>
+                                )
+                            })}
                         </div>
                         <br />
                         <div className="teclado">
                             <h5>Tipo de Teclado</h5>
-                            <div className="check">
-                                <input
-                                    type="checkbox"
-                                    id="mecanico"
-                                    name="mecanico"
-                                    defaultValue="Mecanico"
-                                />
-                                <label htmlFor="mecanico">Mecanico</label>
-                            </div>
-                            <div className="check">
-                                <input
-                                    type="checkbox"
-                                    id="membrana"
-                                    name="membrana"
-                                    defaultValue="Membrana"
-                                />
-                                <label htmlFor="membrana">Membrana</label>
-                            </div>
+                            {KEYBOARD_OPTIONS.map((keyboard) => {
+                                const id = `keyboard-${keyboard.toLowerCase()}`
+                                return (
+                                    <div className="check" key={keyboard}>
+                                        <input
+                                            type="checkbox"
+                                            id={id}
+                                            name={id}
+                                            value={keyboard}
+                                            checked={selectedKeyboards.includes(keyboard)}
+                                            onChange={() => toggleValue(setSelectedKeyboards, keyboard)}
+                                        />
+                                        <label htmlFor={id}>{keyboard}</label>
+                                    </div>
+                                )
+                            })}
                         </div>
                     </div>
                 </aside >
                 <section className="product-section product">
-
-                    <ProductContainer />
-
+                    <ProductContainer
+                        searchTerm={searchTerm}
+                        selectedCategories={selectedCategories}
+                        selectedBrands={selectedBrands}
+                        selectedPanels={selectedPanels}
+                        selectedKeyboards={selectedKeyboards}
+                        paginate={true}
+                        pageSize={8}
+                    />
                 </section>
             </div >
         </>
-
     )
 }

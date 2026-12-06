@@ -21,6 +21,8 @@ export default function AdminProduct() {
     const [editingProductId, setEditingProductId] = useState(null);
     const [currentImage, setCurrentImage] = useState(null)
     const [categories, setCategories] = useState([])
+    const ITEMS_PER_PAGE = 5
+    const [currentPage, setCurrentPage] = useState(1)
 
     // Hook de formularios
     const { register, handleSubmit, setValue, reset, trigger, watch, formState: { errors, isValid } } = useForm({ mode: "onChange" });
@@ -37,11 +39,20 @@ export default function AdminProduct() {
 
         // Realizar una llamada al servidor para obtener los productos
         const products = await getProducts()
-        // Una vez obtenidos, actualizar el estado de los productos a través de su función para actualizar setProducts.
+        // Una vez obtenidos, actualizar el estado de los productos a travǸs de su funci��n para actualizar setProducts.
 
 
         setProducts(products ?? []);
     }
+
+    const totalPages = Math.max(1, Math.ceil(products.length / ITEMS_PER_PAGE))
+    const safeCurrentPage = Math.min(currentPage, totalPages)
+    const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE
+    const paginatedProducts = products.slice(startIndex, startIndex + ITEMS_PER_PAGE)
+
+    useEffect(() => {
+        if (currentPage > totalPages) setCurrentPage(totalPages)
+    }, [currentPage, totalPages])
 
     async function obtenerCategorias() {
         const cats = await getCategories()
@@ -398,7 +409,7 @@ export default function AdminProduct() {
                                 {
 
                                     //se puede usar tambien si en el return   products.map((producto) =><ProductRow key={producto._id} prod={producto} />)
-                                    products.map((producto) => {
+                                    paginatedProducts.map((producto) => {
 
                                         return <ProductRow key={producto._id}
                                             prod={producto}
@@ -413,6 +424,25 @@ export default function AdminProduct() {
 
                             </tbody>
                         </table>
+                        <div className="admin-pagination">
+                            <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                                disabled={safeCurrentPage === 1}
+                            >
+                                Anterior
+                            </button>
+                            <span className="admin-pagination-info">Pagina {safeCurrentPage} de {totalPages}</span>
+                            <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                                disabled={safeCurrentPage === totalPages}
+                            >
+                                Siguiente
+                            </button>
+                        </div>
                     </div>
                 </section>
             </div>

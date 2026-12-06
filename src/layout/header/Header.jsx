@@ -1,19 +1,36 @@
-import "./Header.css"
+﻿import "./Header.css"
 import PageLogo from "../../assets/images/nexus_nav_log.png"
 
-import { NavLink } from "react-router"
+import { NavLink, useNavigate, useSearchParams } from "react-router"
 import { faCartShopping } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useAuth } from "../../context/AuthContext"
 import useOrder from "../../context/useOrder"
 import UserLogo from "../../assets/images/Portrait_Placeholder.png"
+import { useEffect, useState } from "react"
 
 export default function Header() {
     const { isAdmin, isLoggedIn, logout, user } = useAuth()
 
     const { totalItems, toggleCart } = useOrder()
+    const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
+    const searchFromUrl = searchParams.get("search") ?? ""
+    const [search, setSearch] = useState(searchFromUrl)
 
-   
+    useEffect(() => {
+        setSearch(searchFromUrl)
+    }, [searchFromUrl])
+
+    function handleSearchSubmit(e) {
+        e.preventDefault()
+        const term = search.trim()
+        if (term) {
+            navigate(`/products?search=${encodeURIComponent(term)}`)
+        } else {
+            navigate("/products")
+        }
+    }
 
     return (
         <header className="nav-bar">
@@ -77,12 +94,14 @@ export default function Header() {
                         </ul>
 
 
-                        <form className="d-flex" role="search">
+                        <form className="d-flex" role="search" onSubmit={handleSearchSubmit}>
                             <input
                                 className="form-control me-2"
                                 type="search"
-                                placeholder="Search"
+                                placeholder="Buscar producto"
                                 aria-label="Search"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
                             />
                             <button
                                 className="btn btn-outline-success button-search"
@@ -119,7 +138,7 @@ export default function Header() {
                        
                             ) : (
                                 <NavLink to="/login" className="nav-link" >
-                                    Iniciar Sesión
+                                    Iniciar Sesion
                                 </NavLink>
                             )}
                         </li>

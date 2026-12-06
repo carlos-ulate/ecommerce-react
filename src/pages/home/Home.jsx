@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+﻿import { useNavigate } from "react-router";
 import ProductContainer from "../../components/product-container/ProductContainer";
 
 export default function Home() {
@@ -46,8 +46,8 @@ export default function Home() {
             <div className="carousel-phrase">
               <h5>EQUIPA TU ARSENAL</h5>
               <p>
-                Monitores de alta tasa de refresco, periféricos custom y el hardware
-                que te mantendrá en la cima del marcador.
+                Monitores de alta tasa de refresco, perifericos custom y el hardware
+                que te mantendra en la cima del marcador.
               </p>
             </div>
           </div>
@@ -75,15 +75,15 @@ export default function Home() {
             <p>
               Bienvenidos a la forja del hardware definitivo. Diseñamos ecosistemas
               gaming a medida, desde PCs preensambladas capaces de exprimir cada
-              frame, hasta componentes de vanguardia y modificaciones estéticas
+              frame, hasta componentes de vanguardia y modificaciones esteticas
               exclusivas.
             </p>
             <p>
               {" "}
-              No solo vendemos tecnología, desatamos el verdadero potencial de tu
+              No solo vendemos tecnologia, desatamos el verdadero potencial de tu
               setup.
             </p>
-            <p>Cruza la frontera de los gráficos en Ultra.</p>
+            <p>Cruza la frontera de los graficos en Ultra.</p>
           </div>
           <div id="hero-img-container">
             <img
@@ -95,13 +95,9 @@ export default function Home() {
         </section>
         <section className="product-section">
 
-
-
-          <ProductContainer />
+          <ProductContainer limit={4} sortByStock={true} showViewMore={true} />
 
         </section>
-
-
 
         {/*seccion de servicios que ofrece la empresa*/}
         <section className="servicios">
@@ -116,11 +112,11 @@ export default function Home() {
           <div className="serv-container">
             <div className="serv">
               <i className="fa-solid fa-screwdriver-wrench" />
-              <h3>Laboratorio de Modding y Personalización</h3>
+              <h3>Laboratorio de Modding y Personalizacion</h3>
               <p>
-                Diseño estético a medida para computadoras, que incluye pintura
-                personalizada, grabado láser, cableado trenzado de autor y diseño de
-                sistemas de refrigeración líquida rígida (custom loops).
+                Diseno estetico a medida para computadoras, que incluye pintura
+                personalizada, grabado laser, cableado trenzado de autor y diseno de
+                sistemas de refrigeracion liquida rigida (custom loops).
               </p>
               <button type="button" className="btn btn-info button-serv" onClick={() => navigate("/contact")}>
                 Cotizar
@@ -128,9 +124,9 @@ export default function Home() {
             </div>
             <div className="serv">
               <i className="fa-solid fa-desktop" />
-              <h3>Optimización de Rendimiento Remota (FPS Boost)</h3>
+              <h3>Optimizacion de Rendimiento Remota (FPS Boost)</h3>
               <p>
-                Servicio técnico digital donde un especialista configura el sistema
+                Servicio tecnico digital donde un especialista configura el sistema
                 operativo del cliente, optimiza la BIOS, actualiza drivers y realiza
                 overclocking seguro para maximizar los fotogramas por segundo en
                 juegos competitivos.
@@ -141,11 +137,11 @@ export default function Home() {
             </div>
             <div className="serv">
               <i className="fa-solid fa-wrench" />
-              <h3>Mantenimiento Físico y Diagnóstico</h3>
+              <h3>Mantenimiento Fisico y Diagnostico</h3>
               <p>
-                Servicio de limpieza profunda de componentes, eliminación de polvo,
-                cambio de almohadillas térmicas y aplicación de pasta térmica de
-                metal líquido para reducir temperaturas.
+                Servicio de limpieza profunda de componentes, eliminacion de polvo,
+                cambio de almohadillas termicas y aplicacion de pasta termica de
+                metal liquido para reducir temperaturas.
               </p>
               <button type="button" className="btn btn-info button-serv" onClick={() => navigate("/contact")}>
                 Cotizar
@@ -153,11 +149,11 @@ export default function Home() {
             </div>
             <div className="serv">
               <i className="fa-solid fa-video" />
-              <h3>Configuración y Asesoría para Streamers</h3>
+              <h3>Configuracion y Asesoria para Streamers</h3>
               <p>
-                Servicio de consultoría a domicilio o remota para calibrar software
-                de transmisión (como OBS), configurar capturadoras de video,
-                ecualizar el audio del micrófono y sincronizar la iluminación
+                Servicio de consultoria a domicilio o remota para calibrar software
+                de transmision (como OBS), configurar capturadoras de video,
+                ecualizar el audio del microfono y sincronizar la iluminacion
                 ambiental.
               </p>
               <button type="button" className="btn btn-info button-serv" onClick={() => navigate("/contact")}>
@@ -166,9 +162,9 @@ export default function Home() {
             </div>
             <div className="serv">
               <i className="fa-solid fa-star" />
-              <h3> Suscripción "Nexus Elite"</h3>
+              <h3> Suscripcion "Nexus Elite"</h3>
               <p>
-                Membresía premium que otorga a los clientes soporte técnico
+                Membresia premium que otorga a los clientes soporte tecnico
                 prioritario 24/7, mantenimiento anual gratuito y acceso exclusivo a
                 preventas de hardware de stock limitado.
               </p>
