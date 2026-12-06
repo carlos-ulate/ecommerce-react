@@ -1,18 +1,19 @@
 import "./Header.css"
 import PageLogo from "../../assets/images/nexus_nav_log.png"
- 
+
 import { NavLink } from "react-router"
 import { faCartShopping } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useAuth } from "../../context/AuthContext"
 import useOrder from "../../context/useOrder"
+import UserLogo from "../../assets/images/Portrait_Placeholder.png"
 
 export default function Header() {
     const { isAdmin, isLoggedIn, logout, user } = useAuth()
 
-    const {totalItems , toggleCart} = useOrder()
+    const { totalItems, toggleCart } = useOrder()
 
-
+   
 
     return (
         <header className="nav-bar">
@@ -59,6 +60,12 @@ export default function Header() {
                                 </NavLink>
                             </li>
 
+                            {isLoggedIn && !isAdmin && (
+                                <li className="nav-item">
+                                    <NavLink to="/orders" className="nav-link">Ordenes</NavLink>
+                                </li>
+                            )}
+
                             {isAdmin && (
                                 <li className="nav-item">
                                     <NavLink to="/admin/products" className="nav-link">Admin</NavLink>
@@ -87,7 +94,7 @@ export default function Header() {
                     </div>
                     {/*div para cart (carrito)*/}
                     <div className="cart-shop">
-                        <button className="cart"  onClick={toggleCart}>
+                        <button className="cart" onClick={toggleCart}>
                             <FontAwesomeIcon icon={faCartShopping} />
                             <span className="cart-count">{totalItems}</span>
                         </button>
@@ -96,12 +103,20 @@ export default function Header() {
 
                     {/* ul para inicio de sesion*/}
 
+
                     <ul className="sesion-nav">
                         <li className="sesion-nav-item">
+                        <NavLink to="about" className = "nav-link">{user?.name}</NavLink>
                             {isLoggedIn ? (
+                            
                                 <button type="button" onClick={logout} className="nav-link btn btn-link">
+                                
                                     Cerrar Sesion
+                                    
                                 </button>
+                                
+                                
+                       
                             ) : (
                                 <NavLink to="/login" className="nav-link" >
                                     Iniciar Sesión
@@ -118,6 +133,28 @@ export default function Header() {
                         )}
 
                     </ul>
+
+                    <div className="drop-container  ">
+                        <label className="drop-img" htmlFor="drop-check">
+                            <img
+                                className="img-profile"
+                                src={user?.image || UserLogo}
+                                alt="profile"
+                            />
+                        </label>
+                        {/* <input type="checkbox" id="drop-check" />
+                        <div className="menu-container">
+                            <ul className="drop-menu">
+                                <li className="drop-item">
+                                    <NavLink to="/about" className="nav-link">Mi Perfil</NavLink>
+                                </li>
+                                {/* <li className="drop-item">
+                                    <a href="#">Mis compras</a>
+                                </li> */}
+
+                            {/* </ul> */}
+                        {/* </div> */} 
+                    </div>
                 </nav>
             </div>
         </header>

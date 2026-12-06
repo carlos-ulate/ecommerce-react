@@ -13,6 +13,8 @@ import Login from './pages/login/Login'
 import Layout from './layout/Layout'
 import AdminUsers from './pages/admin/users/AdminUsers'
 import ProtectedAdmin from './components/protectedAdmin/ProtectedAdmin'
+import Payment from './pages/payment/Payment'
+import Orders from './pages/orders/Orders'
 
 
 
@@ -41,11 +43,14 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path='/products' element={<Products />} />
           <Route path='/product-detail/:id' element={<ProductDetail />} />
+          <Route path='/checkout' element={<Payment />} />
+          <Route path='/orders' element={<Orders />} />
 
           <Route path='/admin' element={<ProtectedAdmin />}>
 
             <Route path='products' element={<AdminProduct />} />
             <Route path='users' element={<AdminUsers />} />
+            <Route path='orders' element={<Orders />} />
 
           </Route>
           

@@ -1,7 +1,5 @@
 import api from "../services/api.js"
 
-const URL_BASE = "http://localhost:3000"
-
 export async function getUsers(){
     const response = await  api.get(`/users`)
 
@@ -27,3 +25,15 @@ export async function loginUser(data) {
     console.log(response)
     return response
 }
+
+export async function updateUser(id, user){
+    const response = await api.put(`/users/${id}`, user)
+    return response.data
+}
+ 
+
+export async function deleteUser(id){
+    const response = await api.delete(`/users/${id}`)
+    return response.data
+}
+

@@ -27,11 +27,17 @@ export function AuthProvider({ children }) {
       localStorage.setItem("user", JSON.stringify(response.data.user))
       setUser(response.data.user)
 
-      navigate("/")
+      Swal.fire({
+        title: "Bienvenido!",
+        text: "Has iniciado sesión correctamente",
+        icon: "success",
+        timer: 2000,
+
+      }).then(() => navigate('/'))
 
     } catch (error) {
       console.log(error)
-      Swal.fire("Error", "ERror en el login", "error")
+      Swal.fire("Error", "Error en el login", "error")
     }
 
 
@@ -43,6 +49,8 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("token")
     setUser(null)
     navigate("/login")
+    Swal.fire("Sesion cerrada", "Has cerrado sesión correctamente", "success")
+
   }
 
 
@@ -60,7 +68,7 @@ export function AuthProvider({ children }) {
       value={{
         user,
         isLoggedIn: !!user,
-        isAdmin: user?.role === "Admin",
+        isAdmin: user?.role?.toLowerCase() === "admin",
         login,
         logout,
 

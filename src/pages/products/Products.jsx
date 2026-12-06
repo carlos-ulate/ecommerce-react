@@ -1,10 +1,32 @@
 import "./Products.css"
 import ProductContainer from "../../components/product-container/ProductContainer";
+import { useEffect, useState } from "react";
+import { getCategories } from "../../services/category.services.js";
 
 
 
 
 export default function Products() {
+
+    const [categories, setCategories] = useState([]
+
+
+    )
+
+    useEffect(() => {
+        (async () => {
+            try {
+                const data = await getCategories()
+                setCategories(Array.isArray(data) ? data : [])
+            } catch (error) {
+                console.log(error)
+                setCategories([])
+            }
+        })()
+    }, [])
+
+
+
     return (
         <>
             <div className="prod-title">
@@ -79,74 +101,34 @@ export default function Products() {
                     </div>
                     <br />
                     <div className="category">
-                        <h5>Categoria</h5>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="monitor"
-                                name="monitor"
-                                defaultValue="Monitor"
-                            />
-                            <label htmlFor="monitor">Monitor</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="tarjeta grafica"
-                                name="tarjeta grafica"
-                                defaultValue="Tarjeta_grafica"
-                            />
-                            <label htmlFor="tarjeta grafica">Tarjeta grafica</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="audifonos"
-                                name="audifonos"
-                                defaultValue="Audifonos"
-                            />
-                            <label htmlFor="audifonos">Audifonos</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="teclado"
-                                name="teclado"
-                                defaultValue="Teclado"
-                            />
-                            <label htmlFor="teclado">Teclado</label>
-                        </div>
-                        <div className="check">
-                            <input type="checkbox" id="case" name="case" defaultValue="Case" />
-                            <label htmlFor="case">Case</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="enfriamiento"
-                                name="enfriamiento"
-                                defaultValue="Enfriamiento"
-                            />
-                            <label htmlFor="enfriamiento">Enfriamiento</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="memoria ram"
-                                name="memoria ram"
-                                defaultValue="Memoria_Ram"
-                            />
-                            <label htmlFor="memoria ram">Memoria RAM</label>
-                        </div>
-                        <div className="check">
-                            <input
-                                type="checkbox"
-                                id="camara"
-                                name="camara"
-                                defaultValue="Camaras"
-                            />
-                            <label htmlFor="camara">Camaras</label>
-                        </div>
+                        {categories.map((c) => {
+
+                            const inputId = `cat-${c._id ?? c.id ?? c.name}`;
+                            const value = c._id ?? c.id ?? c.name;
+                            return (
+
+                                <div className="check" key={c._id ?? c.id ?? c.name}>
+
+                                    <input
+                                        type="checkbox"
+                                        id={inputId}
+                                        name="category"
+                                        value={value} />
+
+
+
+                                    <label htmlFor={inputId}>{c.name ?? c.title}</label>
+
+
+                                </div>
+
+                            )
+
+                        }
+
+                        )}
+
+
                         <br />
                         <div className="panel">
                             <h5>Tipo de Panel</h5>
@@ -186,13 +168,13 @@ export default function Products() {
                             </div>
                         </div>
                     </div>
-                </aside>
+                </aside >
                 <section className="product-section product">
 
                     <ProductContainer />
 
                 </section>
-            </div>
+            </div >
         </>
 
     )

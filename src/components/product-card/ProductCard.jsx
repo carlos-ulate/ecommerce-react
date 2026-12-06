@@ -8,7 +8,7 @@ export default function ProductCard({ product }) {
 
     const orderContexto = useOrder()
 
-    console.log(orderContexto.order)
+    
     return (
         <div className="card">
             <div className="card-image">

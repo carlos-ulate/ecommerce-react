@@ -1,6 +1,6 @@
 // Vamos a crear nuestro OrderProvider para manejar el estado del carrito de compras y las órdenes.
 import { createContext, useEffect, useState } from "react"
-import Swal from "sweetalert2"
+
 const UserContext = createContext()
 
 
@@ -13,7 +13,7 @@ const UserProvider = ({ children }) => {
 
     async function login(data) {
         try {
-            
+
             const response = await axios.post("http://localhost:3000/users/login", data)
             console.log(response.data) // { token, message, user, success}
 
@@ -24,19 +24,36 @@ const UserProvider = ({ children }) => {
             //guardamos la informacion del usuario en el LocalStorage
             localStorage.setItem("user", JSON.stringify(response.data.user))
 
+
+
+
         } catch (error) {
             console.error(error)
-            Swal.fire({ "Error": "Error al iniciar sesión", "icon": "error", })
+
 
         }
 
 
     }
 
+    async function logout() {
+        localStorage.removeItem("token")
+        localStorage.removeItem("user")
+        setUser(null)
+    }
+
+    useEffect(() => {
+        window.addEventListener("auth:logout", logout)
+
+        return () => window.removeEventListener("auth:logout", logout)
+    }, [])
+
     // Nuestro provider nos retornará el context con los estados y funciones que maneja el Provider
     return <UserContext.Provider value={{
         user,
-        login
+        login,
+        logout
+
     }}>
         {children}
     </UserContext.Provider>

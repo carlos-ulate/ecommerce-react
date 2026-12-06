@@ -1,11 +1,17 @@
 // Se crea el order privder para manejar el estado del carrito de compras y las ordenes 
 
-import { createContext, useEffect, useState } from "react"
+import { createContext, useEffect, useState, useRef } from "react"
 import Swal from "sweetalert2"
+import { createOrder as createOrderRequest } from "../services/order.services.jsx"
+import { useAuth } from "./AuthContext.jsx"
+
 
 const OrderContext = createContext()
 
 const OrderProvider = ({ children }) => {
+
+
+
     // En el provider vamos a manejar el estado del carrito de compras ylas ordenes 
     //  Agregar o quitar elementros del carrito
     const [order, setOrder] = useState([])
@@ -13,13 +19,28 @@ const OrderProvider = ({ children }) => {
     const [totalItems, setTotalItems] = useState(0)
     const [showCart, setShowCart] = useState(false)
 
+    //Para borrar el carrito cuando se haga logout
+    //obtenemos el usuario y sus datos 
+    const { user } = useAuth()
+    const userId = user?._id ?? null
+    const prevUserIdRef = useRef(userId) // con esto recordamos al usuario anteiror 
+
+    useEffect(() => {
+        const prev = prevUserIdRef.current
+        if (prev && prev !== userId) {
+            setOrder([])
+        }
+        prevUserIdRef.current = userId
+    }, [userId])
+
+
     useEffect(() => {
         //con use effect se ejecutava solo una vez al montar el componente
         updateOrderTotal()
 
     }, [order])
 
-    function toggleCart(){
+    function toggleCart() {
         setShowCart(!showCart)
     }
 
@@ -38,7 +59,7 @@ const OrderProvider = ({ children }) => {
 
                 producto.quantity += 1
                 setOrder(copyOrder)
-                
+
             } else {
                 Swal.fire({
                     Title: "Error",
@@ -71,13 +92,38 @@ const OrderProvider = ({ children }) => {
 
     }
 
-    // function increaseItemQuantity(productId){
-    //     updateOrderTotal()
-    // }
+    function clearOrder() {
+        setOrder([])
+    }
 
-    // function decreaseItemQuantity(productId){
-    //     updateOrderTotal()
-    // }
+    function increaseItemQuantity(productId) {
+        const copyOrder = structuredClone(order)
+        const product = copyOrder.find(item => item._id === productId)
+        if (!product) return
+
+        if (product.quantity < product.stock) {
+            product.quantity += 1
+            setOrder(copyOrder)
+
+        } else {
+            Swal.fire({
+                icon: "error",
+                title: "Stock Insuficiente",
+                text: " No hay mas unidades disponibles"
+            })
+        }
+    }
+
+    function decreaseItemQuantity(productId) {
+        const copyOrder = structuredClone(order)
+        const product = copyOrder.find(item => item._id === productId)
+        if (!product) return
+
+        if (product.quantity > 1) {
+            product.quantity -= 1
+            setOrder(copyOrder)
+        }
+    }
 
     function updateOrderTotal() {
         let total = 0
@@ -96,8 +142,45 @@ const OrderProvider = ({ children }) => {
     }
 
 
+    async function createOrder(paymentMethod) {
+        if (order.length === 0) return
+
+        const orderData = {
+            products: order.map(({ _id, name, price, quantity }) => ({
+                product: _id, name, price, quantity
+            })),
+            total,
+            paymentMethod,
+        };
+
+        try {
+            const data = await createOrderRequest(orderData)
+
+            clearOrder()
+            setShowCart(false);
+            await Swal.fire({
+                icon: "success",
+                title: "Orden creada",
+                text: "Compra realizada exitosamente "
+            })
+            return data
+
+        } catch (error) {
+            Swal.fire({
+                icon: "error",
+                title: "Error al crear la order",
+                text: error.response?.data?.message || "Intente nuevamente "
+            })
+
+        }
+
+
+
+
+
+    }
     //Nuestro provider nos retornara el contexto con los estados y funciones que maneja el provider
-    return <OrderContext.Provider value={{ order, addItemToOrder, removeItemFromOrder, total, totalItems, showCart, toggleCart }}>
+    return <OrderContext.Provider value={{ order, addItemToOrder, removeItemFromOrder, total, totalItems, createOrder, showCart, toggleCart, clearOrder, increaseItemQuantity, decreaseItemQuantity }}>
         {children}
     </OrderContext.Provider>
 

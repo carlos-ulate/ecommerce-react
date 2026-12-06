@@ -1,58 +1,97 @@
 .admin-container {
     display: flex;
-    justify-content: center;
+    gap: 24px;
+    justify-content: stretch;
     width: 100%;
-    text-align: center;
-    align-items: center;
+    text-align: left;
+    align-items: flex-start;
 
     form {
         box-shadow: 5px 5px 15px rgba(47, 98, 102, 0.8);
     }
 
 
-    .error{
-        color:red;
+    .error {
+        color: red;
         font-size: 10px;
-        
+
 
     }
-     .registro-form .button-container{
+
+    .registro-form .button-container {
         display: flex;
         justify-content: center;
         gap: 1rem;
-     }
- 
-.button-contact:disabled {
-    opacity: 0.6;
-    pointer-events:none;
-    cursor: not-allowed;
-    filter:grayscale(100%)
+    }
 
-}
-     .cancel-button{
+    .button-contact:disabled {
+        opacity: 0.6;
+        pointer-events: none;
+        cursor: not-allowed;
+        filter: grayscale(100%)
+    }
+
+    .cancel-button {
         background-color: black;
         color: white;
         border-radius: 10px;
-        flex: 1; 
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+      
+        font-size: 0.85rem;
         transition: background-color 0.3s ease;
-        
+
         &:hover {
             background-color: #e6007a;
         }
     }
+
+    .form-container {
+        flex: 0 0 400px;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+
+
+
+
+    .description-container {
+        max-height: 200px;
+        overflow-y: auto;
+        display: block;
+        width: 100%;
+        border: none !important;
+        outline: none !important;
+        background: transparent;
+        box-sizing: border-box;
+
+    }
+
 }
 
- 
-
-.description-container{ 
-    max-height: 200px;
-    overflow-y: auto;
-    display: block;
+.admin-container .registro-form{
+    max-width: none;
     width: 100%;
-    border: none  !important;
-    outline: none !important;
-    background: transparent;
+    margin: 0;
     box-sizing: border-box;
 }
 
- 
+.adm-pro .admin-container .adm-table {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+@media (width < 1100px) {
+    .admin-container {
+        flex-direction: column;
+    }
+
+    .form-container {
+        flex: none;
+        width: 100;
+    }
+
+}

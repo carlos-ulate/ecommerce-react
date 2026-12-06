@@ -17,8 +17,8 @@ export default function ProductContainer() {
 
     async function obtenerProductos(){
 
-        const productos = await getProducts()
-        setProducts(productos)
+        const products = await getProducts()
+        setProducts(products)
 
     }
 

@@ -8,7 +8,7 @@ export default function UsersRow({ users, handleEdit, handleDelete }) {
     return (
         <tr>
             <td>
-                <img src={users.avatar} alt={users.name} />
+                <img src={users.image} alt={users.name} />
             </td>
             <td>{users.name}</td>
             <td>{users.lastName}</td>
@@ -20,10 +20,10 @@ export default function UsersRow({ users, handleEdit, handleDelete }) {
             
 
             <td className='button-container'>
-                <button className="button-form btn btn-success" onClick={() => handleEdit(users.id)}>
+                <button className="button-form btn btn-success" onClick={() => handleEdit(users._id)}>
                     <FontAwesomeIcon icon={faEdit} />
                 </button>
-                <button className="button-form btn btn-danger" onClick={() => handleDelete(users.id)}>
+                <button className="button-form btn btn-danger" onClick={() => handleDelete(users._id)}>
                     <FontAwesomeIcon icon={faTrashCan} />
                 </button>
             </td>

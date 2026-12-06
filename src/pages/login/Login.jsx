@@ -13,8 +13,8 @@ export default function Login() {
 
   // const { login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("")
+  //  const [email, setEmail] = useState("");
+  //  const [password, setPassword] = useState("")
   const { handleSubmit, register } = useForm()
 
   //   async function login(data) {
@@ -46,16 +46,18 @@ export default function Login() {
 
           <form onSubmit={handleSubmit(login)}>
             <input type="email" placeholder="Email@example.com" {...register("email")}
-              value={email}
-              onChange={(event) => setEmail(event.target.value)} />
+              // value={email}
+            // onChange={(event) => setEmail(event.target.value)} 
+            />
             <input type="password" placeholder="Password"   {...register("password")}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              // value={password}
+            // onChange={(event) => setPassword(event.target.value)}
             />
 
             <div className="row">
               <label>
-                <input type="checkbox" />Recuerdame
+                <input type="checkbox" />
+                Recuerdame
               </label>
               <Link to="#" className="forgot">Olvide mi contraseña</Link>
 

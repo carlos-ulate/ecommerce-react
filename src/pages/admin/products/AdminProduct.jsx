@@ -1,15 +1,16 @@
-import { useForm } from "react-hook-form";
+import { set, useForm } from "react-hook-form";
 import "./AdminProduct.css"
 import "../../products/Products.css"
-import axios from "axios";
 import Swal from "sweetalert2";
 import { useEffect, useRef, useState } from "react";
 import ProductRow from "../../../components/product-row/ProductRow";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 import { NavLink } from "react-router";
+import { createProduct, deleteProduct, getProducts, updateProduct } from "../../../services/product.services.jsx"
+import { getCategories, createCategory } from "../../../services/category.services.js";
 
-const URL_BASE = 'https://6aab23a5ea0e22daa6dbcf5b.mockapi.io'
+
 
 export default function AdminProduct() {
 
@@ -18,24 +19,34 @@ export default function AdminProduct() {
     const [products, setProducts] = useState([]);
 
     const [editingProductId, setEditingProductId] = useState(null);
+    const [currentImage, setCurrentImage] = useState(null)
+    const [categories, setCategories] = useState([])
 
     // Hook de formularios
-    const { register, handleSubmit, setValue, reset, trigger, formState: { errors, isValid } } = useForm({ mode: "onChange" });
+    const { register, handleSubmit, setValue, reset, trigger, watch, formState: { errors, isValid } } = useForm({ mode: "onChange" });
+    const selectedImage = watch("image")
 
     useEffect(() => {
 
         obtenerProductos();
+        obtenerCategorias();
     }, [])
 
     // Obtener productos desde el backend
     async function obtenerProductos() {
 
         // Realizar una llamada al servidor para obtener los productos
-        const response = await api.get(`/products`)
+        const products = await getProducts()
         // Una vez obtenidos, actualizar el estado de los productos a través de su función para actualizar setProducts.
-        const productosObtenidos = response.data
 
-        setProducts(productosObtenidos)
+
+        setProducts(products ?? []);
+    }
+
+    async function obtenerCategorias() {
+        const cats = await getCategories()
+
+        setCategories(cats ?? [])
     }
 
 
@@ -44,28 +55,39 @@ export default function AdminProduct() {
     // ✅ Crear producto y guardar funcionando
     //❌ Actualizar producto
     async function envioFormulario(data) {
-        try {
 
-            const product = data;
+        let formData = new FormData()
+
+        formData.append("name", data.name)
+        formData.append("description", data.description)
+        formData.append("price", data.price)
+        formData.append("category", data.category)
+        formData.append("stock", data.stock)
+
+        if (data.image[0]) {
+            formData.append("image", data.image[0])
+        }
+
+        try {
 
             if (editingProductId) {
                 //Significa que estamos editando un producto 
-                await api.put(`/products/${editingProductId}`, product)
+                await updateProduct(editingProductId, formData)
 
                 Swal.fire({
                     title: "Producto acatualiado",
-                    text: `El producto ${product.name} ha sido actualizado exitosamente`,
+                    text: `El producto ${data.name} ha sido actualizado exitosamente`,
                     icon: "success"
 
                 })
 
             } else {
-                product.createdAt = new Date().toISOString()
-                await api.post(` /products`, product)
+
+                await createProduct(formData)
 
                 Swal.fire({
                     title: "Producto Creado",
-                    text: `El producto ${product.name} fue creado exitosamente`,
+                    text: `El producto ${data.name} fue creado exitosamente`,
                     icon: "success"
 
                 })
@@ -73,6 +95,7 @@ export default function AdminProduct() {
             }
 
             setEditingProductId(null); // reiniciar el estado de edicion despues de enviar el formulario.
+            setCurrentImage(null)
             reset();
 
             //Hacer foco nuevamente en el primer campo del formulario despues de enviarlo, 
@@ -115,7 +138,7 @@ export default function AdminProduct() {
 
             }
 
-            await axios.delete(`${URL_BASE}/products/${id}`);
+            await deleteProduct(id);
             Swal.fire({
                 title: "Producto Elimidado",
                 text: `El producto con id ${id} fue eliminado exitosamente `,
@@ -141,18 +164,65 @@ export default function AdminProduct() {
 
         const productoEditar = products.find(producto => producto._id === id)
 
+
+
         if (productoEditar) {
-            setValue("image", productoEditar.image)
+            setCurrentImage(productoEditar.image || null)
             setValue("name", productoEditar.name)
             setValue("description", productoEditar.description)
-            setValue("category", productoEditar.category)
+            setValue("category", productoEditar.category?._id ?? productoEditar.category ?? "")
             setValue("price", productoEditar.price)
             // setValue("id", productoEditar._id)
             setValue("stock", productoEditar.stock)
+             
             trigger()
             // voy a guardar el id del producto que se esta editando en el estado 
             setEditingProductId(productoEditar._id)
+
+
         }
+
+    }
+
+
+    async function handleCategoryChange(event) {
+
+        if (event.target.value !== "__new__") {
+            return
+        }
+
+        const { value: name } = await Swal.fire({
+            title: "Nueva categoría",
+            input: "text",
+            inputLabel: "Nombre de la categoría",
+            inputValidator: v => !v?.trim() && "Ingrese un nombre",
+            showCancelButton: true,
+            confirmButtonText: "Crear",
+            cancelButtonText: "Cancelar"
+        })
+
+        if (!name) {
+            setValue("category", "")
+            return
+        }
+
+        try {
+
+            const nueva = await createCategory({ name: name.trim() })
+            await obtenerCategorias()
+            setValue("category", nueva._id)
+
+        } catch ( error ) {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: error.response?.data?.message || "No se pudo crear la categoría"
+            })
+            setValue("category", "")
+        }
+
+
+
     }
 
     return (
@@ -166,6 +236,9 @@ export default function AdminProduct() {
                         </NavLink></li>
                     <li>
                         <NavLink to="/admin/products" className="nav-link">Admin Products</NavLink>
+                    </li>
+                    <li>
+                        <NavLink to="/admin/orders" className="nav-link">Orders</NavLink>
                     </li>
 
                 </ul>
@@ -215,22 +288,13 @@ export default function AdminProduct() {
                         {errors?.price && <p className="error">{errors.price.message}</p>}
                         <br />
                         <label htmlFor="desc">Categoria</label><br></br>
-                        <select  {...register("category",)}
-                            id=""
-                        >
-
+                        <select id="category" {...register("category", { onChange: handleCategoryChange })}>
 
                             <option value="">Selecciona una categoria</option>
-                            <option value="periferico">Headset</option>
-                            <option value="camara">Camara</option>
-                            <option value="periferico">Teclado</option>
-                            <option value="monitor">Monitor</option>
-                            <option value="grafica">Tarjeta Grafica</option>
-                            <option value="periferico">Audifonos</option>
-                            <option value="case">Case</option>
-                            <option value="enfriamiento">Enfriamiento Liquido</option>
-                            <option value="ram">Memoria RAM</option>
-                            <option value="procesador">Procesador</option>
+                            {categories.map(c => (
+                                <option key={c._id} value={c._id}>{c.name}</option>
+                            ))}
+                            <option value={"__new__"}>+ Crear nueva categoría.</option>
                         </select>
 
                         {/* {errors?.category && <p className="error">{errors.category.message}</p>} */}
@@ -247,12 +311,25 @@ export default function AdminProduct() {
                     /> */}
 
                         <br />
+                        {/* cargar imagen actual al editar */}
+                        {editingProductId && currentImage && !selectedImage?.length
+
+                        }
                         <label htmlFor="image">Cargar Imagen/Producto</label>
                         <br />
                         <input
 
-                            type="url"
-                            {...register("image", { required: "La URL de la imagen es obligatoria", pattern: { value: /^(https?:\/\/.*\.(?:png|jpg|jpeg|gif|svg|webp))$/i, message: "Ingrese una URL válida de imagen" } })}
+                            type="file"
+                            accept="image/*"
+                            {...register("image", {
+                                required: editingProductId ? false : "La imagen es obligatoria",
+                                validate: {
+                                    isImage: (files) => {
+                                        if (!files?.length) return true;
+                                        return files[0].type.startsWith("image/") || "El archivo debe ser una imagen"
+                                    }
+                                }
+                            })}
                             id="image"
 
 
@@ -280,7 +357,8 @@ export default function AdminProduct() {
                             {editingProductId && (
                                 <button type="button" onClick={() => {
                                     setEditingProductId(null);
-                                    reset();  
+                                    setCurrentImage(null);
+                                    reset();
                                 }} className="cancel-button">
 
                                     <FontAwesomeIcon icon={faX} />

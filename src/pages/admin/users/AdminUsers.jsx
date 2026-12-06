@@ -1,7 +1,6 @@
 import { useForm } from "react-hook-form";
 import "../products/AdminProduct.css"
 import "../../products/Products.css"
-import axios from "axios";
 import Swal from "sweetalert2";
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -9,8 +8,9 @@ import { faX } from "@fortawesome/free-solid-svg-icons";
 import UsersRow from "../../../components/users-row/UsersRow";
 import { NavLink } from "react-router";
 import "./AdminUsers.css"
+import { createUser, deleteUser, getUsers, updateUser, } from "../../../services/users.services";
 
-const URL_BASE = 'https://6aab23a5ea0e22daa6dbcf5b.mockapi.io'
+
 
 export default function AdminUsers() {
 
@@ -19,24 +19,46 @@ export default function AdminUsers() {
     const [users, setUsers] = useState([]);
 
     const [editingUsersId, setEditingUsersId] = useState(null);
+    const [currentImage, setCurrentImage] = useState(null)
 
     // Hook de formularios
-    const { register, handleSubmit, setValue, reset, trigger, formState: { errors, isValid } } = useForm({ mode: "onChange" });
+    const { register, handleSubmit, setValue, reset, trigger, watch, formState: { errors, isValid } } = useForm({ mode: "onChange" });
+    const selectedImage = watch("image")
 
     useEffect(() => {
 
         obtenerUsuarios();
     }, [])
 
+    useEffect(() => {
+        if (editingUsersId) {
+            trigger()
+
+        }
+    }, [editingUsersId, trigger])
     // Obtener productos desde el backend
     async function obtenerUsuarios() {
 
-        // Realizar una llamada al servidor para obtener los productos
-        const response = await axios.get(`${URL_BASE}/users`)
-        // Una vez obtenidos, actualizar el estado de los productos a través de su función para actualizar setProducts.
-        const usuariosObtenidos = response.data
 
-        setUsers(usuariosObtenidos)
+        try {
+            const data = await getUsers()
+            const usuariosObtenidos = Array.isArray(data) ? data : data?.usuarios ?? data?.users ?? []
+            setUsers(usuariosObtenidos)
+
+
+        } catch (error) {
+
+            setUsers([])
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "No se pudieron cargar los usuarios"
+            })
+
+        }
+
+
+
     }
 
 
@@ -44,36 +66,50 @@ export default function AdminUsers() {
     //Parcialmente terminado: 
     // ✅ Crear producto y guardar funcionando
     //❌ Actualizar producto
-    async function envioFormulario(users) {
+    async function envioFormulario(data) {
         try {
 
-            const data = users;
+            let formData = new FormData()
+
+
+            formData.append("name", data.name)
+            formData.append("lastName", data.lastName)
+            formData.append("email", data.email)
+            if (data.role) formData.append("role", data.role.toLowerCase())
+            formData.append("address", data.address)
+            formData.append("zipCode", data.zipCode)
+            if (data.password) formData.append("password", data.password)
+
+            if (data.image?.[0]) {
+                formData.append("image", data.image[0])
+            }
 
             if (editingUsersId) {
                 //Significa que estamos editando un producto 
-                await axios.put(`${URL_BASE}/users/${editingUsersId}`, users)
+                await updateUser(editingUsersId, formData)
 
                 Swal.fire({
                     title: "Usuario acatualiado",
-                    text: `El usuario ${users.name} ha sido actualizado exitosamente`,
+                    text: `El usuario ${data.name} ha sido actualizado exitosamente`,
                     icon: "success"
 
                 })
 
             } else {
-                users.createdAt = new Date().toISOString()
-                await axios.post(`${URL_BASE}/users`, users)
+
+                await createUser(formData)
 
                 Swal.fire({
-                    title: "Usuario creadoi correctamente",
-                    text: `El usuario ${users.name} fue creado exitosamente`,
+                    title: "Usuario creado correctamente",
+                    text: `El usuario ${data.name} fue creado exitosamente`,
                     icon: "success"
 
                 })
                 //Si no tengo valor de editingProductId, significa que estamos creando un nuevo producto
             }
 
-            setEditingUsersId(null); // reiniciar el estado de edicion despues de enviar el formulario.
+            setEditingUsersId(null)
+            setCurrentImage(null); // reiniciar el estado de edicion despues de enviar el formulario.
             reset();
 
             //Hacer foco nuevamente en el primer campo del formulario despues de enviarlo, 
@@ -116,7 +152,7 @@ export default function AdminUsers() {
 
             }
 
-            await axios.delete(`${URL_BASE}/users/${id}`);
+            await deleteUser(id);
             Swal.fire({
                 title: "Usuario Elimidado",
                 text: `El usuario con id ${id} fue eliminado exitosamente `,
@@ -140,21 +176,21 @@ export default function AdminUsers() {
         //Cuando obtengamos el Id del producto a editar, vamos a rellenar el formulario con los daatos existentes del producto elegido para  su edicion. 
         //Usaremos el id para buscar el producto correspondiente y rellenar el formulario con sus datos con el metodo find.
 
-        const userEdit = users.find(users => users.id === id)
+
+        const userEdit = users.find(user => user._id === id)
 
         if (userEdit) {
-            setValue("avatar", userEdit.avatar)
+            setCurrentImage(userEdit.image || null)
             setValue("name", userEdit.name)
             setValue("lastName", userEdit.lastName)
             setValue("email", userEdit.email)
             setValue("role", userEdit.role)
             setValue("address", userEdit.address)
             setValue("zipCode", userEdit.zipCode)
-            setValue("password", userEdit.password)
 
-            trigger()
+
             // voy a guardar el id del producto que se esta editando en el estado 
-            setEditingUsersId(userEdit.id)
+            setEditingUsersId(userEdit._id)
         }
     }
 
@@ -171,6 +207,9 @@ export default function AdminUsers() {
                     <li>
                         <NavLink to="/admin/products" className="nav-link">Admin Products</NavLink>
                     </li>
+                    <li>
+                        <NavLink to="/admin/orders" className="nav-link">Orders</NavLink>
+                    </li>
 
                 </ul>
             </div>
@@ -181,17 +220,22 @@ export default function AdminUsers() {
                         <div>
                             <h2>Agregar Nuevo Usuario</h2>
                         </div>
-                        <label htmlFor="avatar">Cargue un Avatar</label>
+                        <label htmlFor="avatar">Cargue una Imagen</label>
                         <br />
                         <input
 
-                            type="url"
-                            {...register("avatar", {
-                                required: "La URL de la imagen es obligatoria", pattern: {
-                                    value: /^https?:\/\/[\w-]+(\.[\w-]+)+[/#?]?.*$/, message: "Ingrese una URL válida de imagen"
+                            type="file"
+                            accept="image/*"
+                            {...register("image", {
+                                required: editingUsersId ? false : "La imagen es obligatoria",
+                                validate: {
+                                    isImage: (files) => {
+                                        if (!files?.length) return true;
+                                        return files[0].type.startsWith("image/") || "El archivo debe ser una imagen"
+                                    }
                                 }
                             })}
-                            id="avatar"
+                            id="image"
 
 
                         />
@@ -204,7 +248,7 @@ export default function AdminUsers() {
                             type="text"
                             ref={nameInputRef} // Asignar la referencia al input de nombre
                             id="name"
-                            {...register("name", { required: "El nombre del producto es obligatorio", minLength: { value: 2, message: "El nombre del usuario debe tener al menos 2 caracteres" }, maxLength: { value: 50, message: "El nombre del usuario no puede exceder los 50 caracteres" } }
+                            {...register("name", { required: "El nombre del usuario es obligatorio", minLength: { value: 2, message: "El nombre del usuario debe tener al menos 2 caracteres" }, maxLength: { value: 50, message: "El nombre del usuario no puede exceder los 50 caracteres" } }
 
                             )}
 
@@ -250,11 +294,12 @@ export default function AdminUsers() {
 
 
                             <option value="">Seleccione un Rol</option>
-                            <option value="Admin">Admin</option>
-                            <option value="It">IT</option>
-                            <option value="Payroll">Finanzas</option>
-                            <option value="Estudiante">Pasante</option>
-                            <option value="Invitado">Invitado</option>
+                            <option value="admin">Admin</option>
+                            <option value="it">IT</option>
+                            <option value="payroll">Finanzas</option>
+                            <option value="estudiante">Pasante</option>
+                            <option value="invitado">Invitado</option>
+                            <option value="client">Cliente</option>
 
                         </select>
                         <br />
@@ -305,7 +350,7 @@ export default function AdminUsers() {
                             type="password"
                             id="password"
                             {...register("password", {
-                                required: "La contraseña es obligatoria",
+                                required: editingUsersId ? false : "La contraseña es obligatoria",
                                 pattern: {
                                     value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.\-_])[A-Za-z\d@$!%*?&.\-_]{8,}$/,
                                     message: "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial"
@@ -323,7 +368,7 @@ export default function AdminUsers() {
                             {editingUsersId && (
                                 <button type="button" onClick={() => {
                                     setEditingUsersId(null);
-                                    reset();  
+                                    reset();
                                 }} className="cancel-button">
 
                                     <FontAwesomeIcon icon={faX} />
@@ -362,10 +407,10 @@ export default function AdminUsers() {
                                 {
 
                                     //se puede usar tambien si en el return   products.map((producto) =><ProductRow key={producto.id} prod={producto} />)
-                                    users.map((users) => {
+                                    users.map((user) => {
 
-                                        return <UsersRow key={users.id}
-                                            users={users}
+                                        return <UsersRow key={user._id}
+                                            users={user}
                                             handleEdit={handleEdit}
                                             handleDelete={handleDelete} />
                                     })

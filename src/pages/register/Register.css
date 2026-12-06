@@ -35,7 +35,8 @@
    }
 
    .registro-form input,
-   .registro-form select {
+   .registro-form select,
+   .registro-form textarea {
        width: 100%;
        box-sizing: border-box;
    }
