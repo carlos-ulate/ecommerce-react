@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router"
 import Swal from "sweetalert2"
 import useOrder from "../../context/useOrder"
@@ -17,6 +17,7 @@ export default function Payment() {
     const navigate = useNavigate()
     const [paymentMethod, setPaymentMethod] = useState("")
     const [submitting, setSubmitting] = useState(false)
+    const completedRef = useRef(false)
 
     useEffect(() => {
         if (!isLoggedIn) {
@@ -25,10 +26,10 @@ export default function Payment() {
     }, [isLoggedIn, navigate])
 
     useEffect(() => {
-        if (isLoggedIn && order.length === 0) {
+        if (isLoggedIn && order.length === 0 && !submitting && !completedRef.current) {
             navigate("/products")
         }
-    }, [isLoggedIn, order.length, navigate])
+    }, [isLoggedIn, order.length, navigate, submitting])
 
     const handleCancel = () => {
         navigate(-1)
@@ -49,12 +50,21 @@ export default function Payment() {
         if (!result.isConfirmed) return
 
         setSubmitting(true)
+        completedRef.current = true
         const data = await createOrder(paymentMethod)
-        setSubmitting(false)
 
         if (data) {
-            navigate("/products")
+            const orderData = data?.order ?? data
+            const status = orderData?.status || (paymentMethod === "card" ? "paid" : "pending")
+            const target = status === "pending" ? "/payment/pending" : "/payment/success"
+            setSubmitting(false)
+            navigate(target, { replace: true, state: { order: orderData, total, paymentMethod } })
+            return
         }
+
+        completedRef.current = false
+        setSubmitting(false)
+        navigate("/payment/failure", { replace: true, state: { total, paymentMethod } })
     }
 
     if (!isLoggedIn || order.length === 0) return null

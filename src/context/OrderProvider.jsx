@@ -158,11 +158,6 @@ const OrderProvider = ({ children }) => {
 
             clearOrder()
             setShowCart(false);
-            await Swal.fire({
-                icon: "success",
-                title: "Orden creada",
-                text: "Compra realizada exitosamente "
-            })
             return data
 
         } catch (error) {

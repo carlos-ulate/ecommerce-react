@@ -45,8 +45,8 @@ export default function AdminProduct() {
 
     async function obtenerCategorias() {
         const cats = await getCategories()
-
-        setCategories(cats ?? [])
+        const list = Array.isArray(cats) ? cats : []
+        setCategories(list.filter((c) => c.active !== false))
     }
 
 
@@ -239,6 +239,9 @@ export default function AdminProduct() {
                     </li>
                     <li>
                         <NavLink to="/admin/orders" className="nav-link">Orders</NavLink>
+                    </li>
+                    <li>
+                        <NavLink to="/admin/categories" className="nav-link">Categories</NavLink>
                     </li>
 
                 </ul>

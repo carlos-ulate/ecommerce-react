@@ -17,7 +17,8 @@ export default function Products() {
         (async () => {
             try {
                 const data = await getCategories()
-                setCategories(Array.isArray(data) ? data : [])
+                const list = Array.isArray(data) ? data : []
+                setCategories(list.filter((c) => c.active !== false))
             } catch (error) {
                 console.log(error)
                 setCategories([])

@@ -189,6 +189,9 @@ export default function Orders() {
                         <li>
                             <NavLink to="/admin/orders" className="nav-link">Orders</NavLink>
                         </li>
+                        <li>
+                            <NavLink to="/admin/categories" className="nav-link">Categories</NavLink>
+                        </li>
                     </ul>
                 </div>
             )}

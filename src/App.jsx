@@ -14,7 +14,11 @@ import Layout from './layout/Layout'
 import AdminUsers from './pages/admin/users/AdminUsers'
 import ProtectedAdmin from './components/protectedAdmin/ProtectedAdmin'
 import Payment from './pages/payment/Payment'
+import PaymentSuccess from './pages/payment/PaymentSuccess'
+import PaymentFailure from './pages/payment/PaymentFailure'
+import PaymentPending from './pages/payment/PaymentPending'
 import Orders from './pages/orders/Orders'
+import AdminCategories from './pages/admin/categories/AdminCategories'
 
 
 
@@ -44,6 +48,9 @@ function App() {
           <Route path='/products' element={<Products />} />
           <Route path='/product-detail/:id' element={<ProductDetail />} />
           <Route path='/checkout' element={<Payment />} />
+          <Route path='/payment/success' element={<PaymentSuccess />} />
+          <Route path='/payment/failure' element={<PaymentFailure />} />
+          <Route path='/payment/pending' element={<PaymentPending />} />
           <Route path='/orders' element={<Orders />} />
 
           <Route path='/admin' element={<ProtectedAdmin />}>
@@ -51,6 +58,7 @@ function App() {
             <Route path='products' element={<AdminProduct />} />
             <Route path='users' element={<AdminUsers />} />
             <Route path='orders' element={<Orders />} />
+            <Route path='categories' element={<AdminCategories />} />
 
           </Route>
           
