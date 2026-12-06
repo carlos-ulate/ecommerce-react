@@ -1,5 +1,11 @@
 ﻿import { useNavigate } from "react-router";
 import ProductContainer from "../../components/product-container/ProductContainer";
+import nvidiaImg from "../../assets/images/nvidia-graphic.webp";
+import amdImg from "../../assets/images/amd.avif";
+import hyperxImg from "../../assets/images/HyperX.jpg";
+import intelImg from "../../assets/images/intel.jpg";
+import heroImg from "../../assets/images/nexus_forge_gaming_banner.svg";
+import heroVideo from "../../assets/videos/blackmyth-banner.mp4";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -17,28 +23,28 @@ export default function Home() {
           <div className="carousel-inner">
             <div className="carousel-item active">
               <img
-                src="./src/assets/images/nvidia-graphic.webp"
+                src={nvidiaImg}
                 className="d-block w-100"
                 alt="nvidia_graphic"
               />
             </div>
             <div className="carousel-item">
               <img
-                src="./src/assets/images/amd.avif"
+                src={amdImg}
                 className="d-block w-100"
                 alt="amd_products"
               />
             </div>
             <div className="carousel-item">
               <img
-                src="./src/assets/images/HyperX.jpg"
+                src={hyperxImg}
                 className="d-block w-100"
                 alt="hyperX_products"
               />
             </div>
             <div className="carousel-item">
               <img
-                src="./src/assets/images/intel.jpg"
+                src={intelImg}
                 className="d-block w-100"
                 alt="intel"
               />
@@ -57,7 +63,7 @@ export default function Home() {
       <section className=" hero-video-section">
         <div className="hero-video">
           <video
-            src="./src/assets/videos/blackmyth-banner.mp4"
+            src={heroVideo}
             alt="banner_video"
             controls
             autoPlay
@@ -88,7 +94,7 @@ export default function Home() {
           <div id="hero-img-container">
             <img
               className="hero-img"
-              src="./src/assets/images/nexus_forge_gaming_banner.svg"
+              src={heroImg}
               alt="hero-img"
             />
           </div>
