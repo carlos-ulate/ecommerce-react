@@ -3,14 +3,17 @@ import "./PaymentResult.css"
 
 const PAYMENT_LABELS = {
     cash: "Efectivo",
-    card: "Tarjeta",
+    onvo: "Tarjeta (ONVO)",
+    card: "Tarjeta (ONVO)",
     transfer: "Transferencia",
 }
 
 export default function PaymentFailure() {
     const { state } = useLocation()
-    const paymentMethod = state?.paymentMethod
-    const total = state?.total
+    const order = state?.order
+    const paymentMethod = state?.paymentMethod || order?.paymentMethod
+    const total = state?.total ?? order?.total
+    const orderId = order?._id || order?.id
 
     return (
         <section className="payment-result-page">
@@ -18,10 +21,16 @@ export default function PaymentFailure() {
                 <div className="payment-result-icon failure">!</div>
                 <h1>Pago rechazado</h1>
                 <p className="payment-result-message">
-                    No se pudo completar la compra. Tu carrito se mantuvo para que puedas intentarlo nuevamente.
+                    No se pudo completar el pago. Podes reintentar el cobro desde el historial de tus ordenes.
                 </p>
 
                 <div className="payment-result-details">
+                    {orderId && (
+                        <div className="payment-result-row">
+                            <span>Orden</span>
+                            <strong>{orderId}</strong>
+                        </div>
+                    )}
                     {typeof total === "number" && (
                         <div className="payment-result-row">
                             <span>Total</span>
@@ -41,7 +50,7 @@ export default function PaymentFailure() {
                 </div>
 
                 <div className="payment-result-actions">
-                    <Link to="/checkout" className="payment-result-btn primary">Intentar nuevamente</Link>
+                    <Link to="/orders" className="payment-result-btn primary">Ver mis ordenes</Link>
                     <Link to="/products" className="payment-result-btn secondary">Volver a productos</Link>
                 </div>
             </div>

@@ -1,18 +1,37 @@
-﻿import { Link, useLocation } from "react-router"
+﻿import { Link, useLocation, useSearchParams } from "react-router"
+import useOrderStatus from "./useOrderStatus"
 import "./PaymentResult.css"
 
 const PAYMENT_LABELS = {
     cash: "Efectivo",
-    card: "Tarjeta",
+    onvo: "Tarjeta (ONVO)",
+    card: "Tarjeta (ONVO)",
     transfer: "Transferencia",
+}
+
+const PAYMENT_STATUS_LABELS = {
+    paid: "Pagado",
+    pending: "Confirmando pago",
+    failed: "Rechazado",
+    refunded: "Reembolsado",
 }
 
 export default function PaymentSuccess() {
     const { state } = useLocation()
-    const order = state?.order
+    const [searchParams] = useSearchParams()
+    const initialOrder = state?.order
+    const orderId =
+        searchParams.get("orderId") ||
+        initialOrder?._id ||
+        initialOrder?.id ||
+        sessionStorage.getItem("onvoOrderId")
+
+    const { order, checking } = useOrderStatus(initialOrder, orderId)
+
     const paymentMethod = state?.paymentMethod || order?.paymentMethod
     const total = state?.total ?? order?.total
-    const orderId = order?._id || order?.id
+    const resolvedId = order?._id || order?.id || orderId
+    const paymentStatus = order?.paymentStatus || "paid"
 
     return (
         <section className="payment-result-page">
@@ -20,14 +39,16 @@ export default function PaymentSuccess() {
                 <div className="payment-result-icon success">OK</div>
                 <h1>Pago exitoso</h1>
                 <p className="payment-result-message">
-                    Tu orden fue creada correctamente. Podes ver el estado de tu compra en el historial de ordenes.
+                    {checking && paymentStatus === "pending"
+                        ? "Estamos confirmando tu pago con la pasarela, esto puede tardar unos segundos."
+                        : "Tu orden fue creada correctamente. Podes ver el estado de tu compra en el historial de ordenes."}
                 </p>
 
                 <div className="payment-result-details">
-                    {orderId && (
+                    {resolvedId && (
                         <div className="payment-result-row">
                             <span>Orden</span>
-                            <strong>{orderId}</strong>
+                            <strong>{resolvedId}</strong>
                         </div>
                     )}
                     {typeof total === "number" && (
@@ -44,7 +65,7 @@ export default function PaymentSuccess() {
                     )}
                     <div className="payment-result-row">
                         <span>Estado</span>
-                        <strong>Confirmada</strong>
+                        <strong>{PAYMENT_STATUS_LABELS[paymentStatus] || "Pagado"}</strong>
                     </div>
                 </div>
 

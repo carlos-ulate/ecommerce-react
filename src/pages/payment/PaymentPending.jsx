@@ -1,33 +1,56 @@
-﻿import { Link, useLocation } from "react-router"
+﻿import { Link, useLocation, useSearchParams } from "react-router"
+import useOrderStatus from "./useOrderStatus"
 import "./PaymentResult.css"
 
 const PAYMENT_LABELS = {
     cash: "Efectivo",
-    card: "Tarjeta",
+    onvo: "Tarjeta (ONVO)",
+    card: "Tarjeta (ONVO)",
     transfer: "Transferencia",
+}
+
+const PAYMENT_STATUS_LABELS = {
+    paid: "Pagado",
+    pending: "Pendiente",
+    failed: "Rechazado",
+    refunded: "Reembolsado",
 }
 
 export default function PaymentPending() {
     const { state } = useLocation()
-    const order = state?.order
+    const [searchParams] = useSearchParams()
+    const initialOrder = state?.order
+    const orderId =
+        searchParams.get("orderId") ||
+        initialOrder?._id ||
+        initialOrder?.id ||
+        sessionStorage.getItem("onvoOrderId")
+
+    const { order, checking } = useOrderStatus(initialOrder, orderId)
+
     const paymentMethod = state?.paymentMethod || order?.paymentMethod
     const total = state?.total ?? order?.total
-    const orderId = order?._id || order?.id
+    const resolvedId = order?._id || order?.id || orderId
+    const paymentStatus = order?.paymentStatus || "pending"
 
     return (
         <section className="payment-result-page">
             <div className="payment-result-card">
                 <div className="payment-result-icon pending">...</div>
-                <h1>Pago pendiente</h1>
+                <h1>{paymentStatus === "paid" ? "Pago confirmado" : "Pago pendiente"}</h1>
                 <p className="payment-result-message">
-                    Tu orden fue registrada y quedo pendiente de confirmacion. Cuando el pago se acredite, el estado se actualizara.
+                    {paymentStatus === "paid"
+                        ? "Tu pago fue confirmado correctamente. Ya podes consultar el estado de tu compra."
+                        : checking
+                            ? "Estamos verificando el estado del pago con la pasarela, esto puede tardar unos segundos."
+                            : "Tu orden fue registrada y quedo pendiente de confirmacion. Cuando el pago se acredite, el estado se actualizara."}
                 </p>
 
                 <div className="payment-result-details">
-                    {orderId && (
+                    {resolvedId && (
                         <div className="payment-result-row">
                             <span>Orden</span>
-                            <strong>{orderId}</strong>
+                            <strong>{resolvedId}</strong>
                         </div>
                     )}
                     {typeof total === "number" && (
@@ -44,7 +67,7 @@ export default function PaymentPending() {
                     )}
                     <div className="payment-result-row">
                         <span>Estado</span>
-                        <strong>Pendiente</strong>
+                        <strong>{PAYMENT_STATUS_LABELS[paymentStatus] || "Pendiente"}</strong>
                     </div>
                 </div>
 

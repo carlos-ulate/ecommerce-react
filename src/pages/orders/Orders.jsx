@@ -18,7 +18,8 @@ const STATUS_OPTIONS = [
 
 const PAYMENT_LABELS = {
     cash: "Efectivo",
-    card: "Tarjeta",
+    onvo: "Tarjeta (ONVO)",
+    card: "Tarjeta (ONVO)",
     transfer: "Transferencia",
 }
 

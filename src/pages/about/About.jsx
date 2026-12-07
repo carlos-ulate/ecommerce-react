@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router'
+import aboutImg from '../../assets/images/IMG_8930.jpg'
 import './About.css'
 
 export default function About() {
@@ -53,7 +54,7 @@ export default function About() {
           </div>
           <div className="about-card">
             <div className="about-card-image">
-              <img src="./src/assets/images/IMG_8930.jpg" alt="perfil" />
+              <img src={aboutImg} alt="perfil" />
             </div>
             <div className="card-content-about">
               <h3>Carlos Ulate Vargas</h3>

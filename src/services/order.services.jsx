@@ -13,6 +13,17 @@ export async function getOrders() {
     return Array.isArray(data) ? data : data?.orders ?? data?.data ?? []
 }
 
+export async function getOrderById(id) {
+    const response = await api.get(`/orders/${id}`)
+    const data = response.data
+    return data?.order ?? data
+}
+
+export async function createCheckoutSession(id) {
+    const response = await api.post(`/orders/${id}/pay`)
+    return response.data
+}
+
 export async function updateOrderStatus(id, status) {
     const response = await api.patch(`/orders/${id}/status`, { status })
     return response.data

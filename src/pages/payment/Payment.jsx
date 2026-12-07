@@ -3,11 +3,12 @@ import { useNavigate } from "react-router"
 import Swal from "sweetalert2"
 import useOrder from "../../context/useOrder"
 import { useAuth } from "../../context/AuthContext"
+import { createCheckoutSession } from "../../services/order.services"
 import "./Payment.css"
 
 const PAYMENT_METHODS = [
     { value: "cash", label: "Efectivo" },
-    { value: "card", label: "Tarjeta" },
+    { value: "onvo", label: "Tarjeta (ONVO)" },
     { value: "transfer", label: "Transferencia" },
 ]
 
@@ -53,18 +54,46 @@ export default function Payment() {
         completedRef.current = true
         const data = await createOrder(paymentMethod)
 
-        if (data) {
-            const orderData = data?.order ?? data
-            const status = orderData?.status || (paymentMethod === "card" ? "paid" : "pending")
-            const target = status === "pending" ? "/payment/pending" : "/payment/success"
+        if (!data) {
+            completedRef.current = false
             setSubmitting(false)
-            navigate(target, { replace: true, state: { order: orderData, total, paymentMethod } })
+            navigate("/payment/failure", { replace: true, state: { total, paymentMethod } })
             return
         }
 
-        completedRef.current = false
+        const orderData = data?.order ?? data
+        const orderId = orderData?._id || orderData?.id
+
+        if (paymentMethod === "onvo") {
+            try {
+                const checkout = await createCheckoutSession(orderId)
+
+                if (!checkout?.url) {
+                    throw new Error("ONVO no devolvio una URL de pago")
+                }
+
+                sessionStorage.setItem("onvoOrderId", orderId)
+                window.location.assign(checkout.url)
+                return
+            } catch (error) {
+                setSubmitting(false)
+                Swal.fire({
+                    icon: "error",
+                    title: "No se pudo iniciar el pago",
+                    text: error.response?.data?.message || error.message || "Intente nuevamente",
+                })
+                navigate("/payment/failure", {
+                    replace: true,
+                    state: { order: orderData, total, paymentMethod },
+                })
+                return
+            }
+        }
+
+        const status = orderData?.status || "pending"
+        const target = status === "pending" ? "/payment/pending" : "/payment/success"
         setSubmitting(false)
-        navigate("/payment/failure", { replace: true, state: { total, paymentMethod } })
+        navigate(target, { replace: true, state: { order: orderData, total, paymentMethod } })
     }
 
     if (!isLoggedIn || order.length === 0) return null
