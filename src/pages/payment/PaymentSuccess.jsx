@@ -1,4 +1,5 @@
-﻿import { Link, useLocation, useSearchParams } from "react-router"
+﻿import { useEffect } from "react"
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router"
 import useOrderStatus from "./useOrderStatus"
 import "./PaymentResult.css"
 
@@ -18,6 +19,7 @@ const PAYMENT_STATUS_LABELS = {
 
 export default function PaymentSuccess() {
     const { state } = useLocation()
+    const navigate = useNavigate()
     const [searchParams] = useSearchParams()
     const initialOrder = state?.order
     const orderId =
@@ -32,6 +34,20 @@ export default function PaymentSuccess() {
     const total = state?.total ?? order?.total
     const resolvedId = order?._id || order?.id || orderId
     const paymentStatus = order?.paymentStatus || "paid"
+
+    useEffect(() => {
+        if (!order) return
+
+        const nextState = { order, total, paymentMethod }
+
+        if (order.paymentStatus === "failed") {
+            navigate("/payment/failure", { replace: true, state: nextState })
+        }
+
+        if (order.paymentStatus === "pending") {
+            navigate("/payment/pending", { replace: true, state: nextState })
+        }
+    }, [order, total, paymentMethod, navigate])
 
     return (
         <section className="payment-result-page">

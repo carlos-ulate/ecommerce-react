@@ -1,4 +1,5 @@
-﻿import { Link, useLocation } from "react-router"
+﻿import { useEffect } from "react"
+import { Link, useLocation } from "react-router"
 import "./PaymentResult.css"
 
 const PAYMENT_LABELS = {
@@ -13,7 +14,11 @@ export default function PaymentFailure() {
     const order = state?.order
     const paymentMethod = state?.paymentMethod || order?.paymentMethod
     const total = state?.total ?? order?.total
-    const orderId = order?._id || order?.id
+    const orderId = order?._id || order?.id || sessionStorage.getItem("onvoOrderId")
+
+    useEffect(() => {
+        sessionStorage.removeItem("onvoOrderId")
+    }, [])
 
     return (
         <section className="payment-result-page">

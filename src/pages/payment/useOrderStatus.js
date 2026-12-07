@@ -28,7 +28,10 @@ export default function useOrderStatus(initialOrder, orderId) {
                     return
                 }
 
-                sessionStorage.removeItem("onvoOrderId")
+                // Solo limpiamos el id cuando el pago llega a un estado final
+                if (data?.paymentStatus && data.paymentStatus !== "pending") {
+                    sessionStorage.removeItem("onvoOrderId")
+                }
             } catch {
                 // El backend aun no responde o la orden no existe: usamos los datos locales
             } finally {
