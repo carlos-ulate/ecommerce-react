@@ -6,6 +6,10 @@
 
 Incluye autenticación de usuarios con persistencia de sesión, búsqueda y filtrado avanzado de catálogo, gestión de carrito de compras con control y notificación de stock, procesamiento de pagos mediante **ONVO Pay**, seguimiento de pedidos y validación de formularios. La interfaz cuenta con un diseño responsive, optimizado para dispositivos móviles, tablets y escritorio, y con una identidad visual moderna orientada al sector gaming.
 
+## Demo / Despliegue
+
+* **Frontend (Render):** [https://ecommerce-react-dzf1.onrender.com](https://ecommerce-react-dzf1.onrender.com)
+
 ## Tecnologías utilizadas
 
 * **React**: construcción de la interfaz mediante componentes.
